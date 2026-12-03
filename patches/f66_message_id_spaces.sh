@@ -626,7 +626,10 @@ new = """    .line 443
 
     :f66_self_done
 """
-replace_once(LP, old, new)
+if "f66_self_out" in read(LP):
+    print("f66: LongPoll уже пропатчен")
+else:
+    replace_once(LP, old, new)
 
 print("f66: готово")
 EOF
