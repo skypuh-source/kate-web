@@ -4,3 +4,8 @@ Kate.apk
 version.json
 .DS_Store
 *.log
+
+# Spec Kit: локальное состояние инструмента, не коммитится
+.specify/
+.opencode/
+specs/
