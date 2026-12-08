@@ -372,7 +372,7 @@ if "f81_cache_limits" not in s:
 
     cmp-long v3, v12, v14
 
-    if-ltz v3, :f81_el_take
+    if-ltz v3, :f81_el_next
 
     goto :f81_el_next
 
