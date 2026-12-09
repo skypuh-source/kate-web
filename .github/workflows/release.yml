@@ -8,6 +8,10 @@ on:
       version_name:
         description: 'versionName, например 133.12 (пусто — 133.MMDD)'
         required: false
+      dry_run:
+        description: 'Только сборка и гейты, без публикации релиза'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -143,19 +147,41 @@ jobs:
           sh scripts/check_scope.sh
           sh scripts/check_privacy.sh
 
+      # Прогон без публикации: workflow_dispatch + dry_run=true.
+      - name: Upload APK (dry run)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: kate-apk
+          path: |
+            Kate.apk
+            version.json
+
       - name: Publish release
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          NOTES="kate-web $VN (versionCode $VC)"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            # тело релиза — из аннотированного тега, с откатом на строку выше
+            if [ "$(git cat-file -t "refs/tags/${GITHUB_REF_NAME}" 2>/dev/null || true)" = "tag" ]; then
+              TAG_NOTES=$(git for-each-ref "refs/tags/${GITHUB_REF_NAME}" --format='%(contents)' \
+                | sed -e 's/[[:space:]]*$//' \
+                | awk 'NF{n=NR} {a[NR]=$0} END{for(i=1;i<=n;i++) print a[i]}')
+              if [ -n "$TAG_NOTES" ]; then NOTES="$TAG_NOTES"; fi
+            fi
+          fi
+          printf '%s\n' "$NOTES" > release-notes.txt
           if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
             TAG="${GITHUB_REF_NAME}"
             if gh release view "$TAG" >/dev/null 2>&1; then
               gh release upload "$TAG" Kate.apk version.json --clobber
-              gh release edit "$TAG" --title "$VN" --notes "kate-web $VN (versionCode $VC)"
+              gh release edit "$TAG" --title "$VN" --notes-file release-notes.txt
             else
               gh release create "$TAG" Kate.apk version.json \
-                --title "$VN" --notes "kate-web $VN (versionCode $VC)"
+                --title "$VN" --notes-file release-notes.txt
             fi
           else
             TAG="v${VN}"
@@ -163,6 +189,6 @@ jobs:
               gh release upload "$TAG" Kate.apk version.json --clobber
             else
               gh release create "$TAG" Kate.apk version.json \
-                --target "$GITHUB_SHA" --title "$VN" --notes "kate-web $VN (versionCode $VC)"
+                --target "$GITHUB_SHA" --title "$VN" --notes-file release-notes.txt
             fi
           fi

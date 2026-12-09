@@ -258,7 +258,10 @@ GitHub Actions собирает APK, выставляет `versionName` из т�
 `max(1000 + номер запуска, предыдущий + 1)`, прогоняет гейты (`Verify APK`:
 подпись, `debuggable` при `KATE_RELEASE=1`, `versionCode`, `check_scope`,
 `check_privacy`) и только после этого публикует в Release файлы `Kate.apk` и
-`version.json`.
+`version.json`. Для проверки без публикации запустите workflow вручную с
+`dry_run=true`: APK и `version.json` останутся артефактом прогона. Тело
+релиза берётся из аннотированного тега, иначе — строка
+`kate-web VN (versionCode N)`.
 
 Штатный `UpdateChecker` приложения читает `version.json` из последнего релиза и
 предлагает установить новую версию. Первый переход на сборку с GitHub-обновлениями
