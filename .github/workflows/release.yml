@@ -19,6 +19,10 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # T02/S-01: релиз без debuggable включается переменной репозитория
+    # KATE_RELEASE=1 (Settings → Variables). Пока не задана — debug-сборка.
+    env:
+      KATE_RELEASE: ${{ vars.KATE_RELEASE || '0' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -40,7 +44,17 @@ jobs:
             VN="133.$(date +%m%d)"
           fi
           # база 1000: локальные тестовые сборки (631–641) не должны быть выше релиза
+          # T04/G-03: versionCode не ниже 1000+run_number и строго выше
+          # последнего опубликованного (version.json предыдущего релиза),
+          # чтобы пересоздание workflow/раннера не откатило номер.
           VC=$((1000 + GITHUB_RUN_NUMBER))
+          LAST=$(curl -fsSL "https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/version.json" 2>/dev/null \
+            | python3 -c 'import json,sys; print(int(json.load(sys.stdin)["code"]))' 2>/dev/null || echo 0)
+          [ -n "$LAST" ] || LAST=0
+          if [ "$LAST" -ge "$VC" ]; then
+            VC=$((LAST + 1))
+          fi
+          echo "last released code: $LAST"
           export VN VC
           echo "VN=$VN" >> "$GITHUB_ENV"
           echo "VC=$VC" >> "$GITHUB_ENV"
@@ -53,7 +67,12 @@ jobs:
           grep -n "versionCode\|versionName" decode/apktool.yml
 
           sh scripts/build.sh
-          OUT="dist/kate_web-$(date +%Y-%m-%d).apk"
+          # имя release-сборки отличается (см. build.sh)
+          if [ "${KATE_RELEASE}" = "1" ]; then
+            OUT="dist/kate_web-release-$(date +%Y-%m-%d).apk"
+          else
+            OUT="dist/kate_web-$(date +%Y-%m-%d).apk"
+          fi
           test -f "$OUT"
           cp "$OUT" Kate.apk
 
@@ -79,6 +98,50 @@ jobs:
               json.dump(data, f, ensure_ascii=False)
           PY
           cat version.json
+
+      # T05/G-01, G-02, G-03: гейты перед публикацией. Любая ошибка
+      # останавливает job — APK остаётся артефактом, релиз не обновляется.
+      - name: Verify APK (gates)
+        run: |
+          set -euo pipefail
+          echo "KATE_RELEASE=${KATE_RELEASE}"
+
+          # G-02/S-02: подпись только известным ключом. Отпечаток debug-ключа
+          # (SHA-256). При смене ключа по решению S-02 обновить здесь.
+          EXPECTED_FP="62B51A8E2FD248FD48A1F5A1DBBB884A66E6C6EED368C55975285C25696BD2F4"
+          keytool -printcert -jarfile Kate.apk > cert.txt
+          FP=$(awk '/SHA256:/{print $2; exit}' cert.txt | tr -d ':')
+          echo "signer SHA-256: $FP"
+          if [ "$FP" != "$EXPECTED_FP" ]; then
+            echo "release gate: APK подписан неизвестным ключом" >&2
+            exit 1
+          fi
+
+          # G-01/S-01: debuggable в релизе. Пока решение S-01 не принято и
+          # KATE_RELEASE!=1, это предупреждение; с KATE_RELEASE=1 — ошибка.
+          rm -rf verify-decode
+          java -jar tools/apktool_2.12.1.jar d -s -f -o verify-decode Kate.apk >/dev/null
+          if grep -q 'android:debuggable="true"' verify-decode/AndroidManifest.xml; then
+            if [ "${KATE_RELEASE}" = "1" ]; then
+              echo "release gate: APK debuggable, а KATE_RELEASE=1" >&2
+              exit 1
+            fi
+            echo "::warning::APK содержит debuggable=true (S-01); релиз собран в debug-режиме"
+          fi
+
+          # T04/G-03: versionCode собранного дерева и version.json совпадают
+          # с рассчитанным в этом прогоне.
+          grep -q "versionCode: ${VC}$" decode/apktool.yml
+          python3 - <<'PY'
+          import json, os
+          data = json.load(open("version.json", encoding="utf-8"))
+          assert int(data["code"]) == int(os.environ["VC"]), data
+          assert int(data["size"]) > 0, data
+          PY
+
+          # G-04: состав репозитория и отсутствие личных данных.
+          sh scripts/check_scope.sh
+          sh scripts/check_privacy.sh
 
       - name: Publish release
         env:

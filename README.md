@@ -94,7 +94,8 @@ web-каналом VK. Приложение не переписано с нул�
 - слияние audio при `loadMore` в «Все» (f68b) — собрано, ждёт проверки;
 - плейлисты в личных сообщениях (отображение в bubble не проверено);
 - release-сборка без `android:debuggable` (f69, `KATE_RELEASE=1`) — код готов,
-  debug-сборка для `run-as` сохранена; включение в CI ждёт решения;
+  debug-сборка для `run-as` сохранена; включается переменной репозитория
+  `KATE_RELEASE=1`, ждёт решения S-01;
 - надёжность локальной БД (f70): `synchronous=NORMAL`, обработчик повреждения
   с копией файла, бэкап перед миграцией, суточный `integrity_check` — собрано,
   ждёт проверки на устройстве;
@@ -253,8 +254,11 @@ git tag v133.xx
 git push origin v133.xx
 ```
 
-GitHub Actions собирает APK, выставляет `versionName` из тега и `versionCode` по формуле
-`1000 + номер запуска`, после чего публикует в Release файлы `Kate.apk` и `version.json`.
+GitHub Actions собирает APK, выставляет `versionName` из тега и `versionCode` как
+`max(1000 + номер запуска, предыдущий + 1)`, прогоняет гейты (`Verify APK`:
+подпись, `debuggable` при `KATE_RELEASE=1`, `versionCode`, `check_scope`,
+`check_privacy`) и только после этого публикует в Release файлы `Kate.apk` и
+`version.json`.
 
 Штатный `UpdateChecker` приложения читает `version.json` из последнего релиза и
 предлагает установить новую версию. Первый переход на сборку с GitHub-обновлениями
