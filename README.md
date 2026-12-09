@@ -93,9 +93,9 @@ web-каналом VK. Приложение не переписано с нул�
   собрано, ждёт проверки на устройстве;
 - слияние audio при `loadMore` в «Все» (f68b) — собрано, ждёт проверки;
 - плейлисты в личных сообщениях (отображение в bubble не проверено);
-- release-сборка без `android:debuggable` (f69, `KATE_RELEASE=1`) — код готов,
-  debug-сборка для `run-as` сохранена; решением S-01 от 2026-12-09 релизный
-  канал оставлен debuggable, `KATE_RELEASE=1` — для локальных release-проверок;
+- два APK из одного дерева (f69, `KATE_RELEASE=1`): `Kate.apk` — release
+  без `debuggable`, `Kate-debug.apk` — debug для `run-as` (решение S-01
+  от 2026-12-09, вариант 2);
 - надёжность локальной БД (f70): `synchronous=NORMAL`, обработчик повреждения
   с копией файла, бэкап перед миграцией, суточный `integrity_check` — собрано,
   ждёт проверки на устройстве;
@@ -254,14 +254,16 @@ git tag v133.xx
 git push origin v133.xx
 ```
 
-GitHub Actions собирает APK, выставляет `versionName` из тега и `versionCode` как
-`max(1000 + номер запуска, предыдущий + 1)`, прогоняет гейты (`Verify APK`:
-подпись, `debuggable` при `KATE_RELEASE=1`, `versionCode`, `check_scope`,
-`check_privacy`) и только после этого публикует в Release файлы `Kate.apk` и
-`version.json`. Для проверки без публикации запустите workflow вручную с
-`dry_run=true`: APK и `version.json` останутся артефактом прогона. Тело
-релиза берётся из аннотированного тега, иначе — строка
-`kate-web VN (versionCode N)`.
+GitHub Actions собирает из одного дерева два APK: `Kate.apk` — release без
+`debuggable` (его скачивает `UpdateChecker`) и `Kate-debug.apk` — debug для
+`run-as`. `versionName` берётся из тега, `versionCode` считается как
+`max(1000 + номер запуска, предыдущий + 1)`. Гейты `Verify APK` проверяют
+подпись и ожидаемое состояние `debuggable` обоих APK, `versionCode`,
+`check_scope` и `check_privacy`; только после этого файлы публикуются в
+Release. Для проверки без публикации запустите workflow вручную с
+`dry_run=true`: `Kate.apk`, `Kate-debug.apk` и `version.json` останутся
+артефактом прогона. Тело релиза берётся из аннотированного тега, иначе —
+строка `kate-web VN (versionCode N)`.
 
 Штатный `UpdateChecker` приложения читает `version.json` из последнего релиза и
 предлагает установить новую версию. Первый переход на сборку с GitHub-обновлениями

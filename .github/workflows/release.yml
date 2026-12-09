@@ -23,10 +23,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    # T02/S-01: релиз без debuggable включается переменной репозитория
-    # KATE_RELEASE=1 (Settings → Variables). Пока не задана — debug-сборка.
-    env:
-      KATE_RELEASE: ${{ vars.KATE_RELEASE || '0' }}
+    # T02/S-01: из одного дерева собираются два APK. Kate.apk — release
+    # (debuggable=false, его скачивает UpdateChecker), Kate-debug.apk — debug
+    # (debuggable=true, run-as для диагностики). version.json описывает Kate.apk.
     steps:
       - uses: actions/checkout@v7
 
@@ -70,15 +69,19 @@ jobs:
           sed -i "s/versionName: .*/versionName: ${VN}/" decode/apktool.yml
           grep -n "versionCode\|versionName" decode/apktool.yml
 
+          # 1) debug-сборка: run-as и диагностика
           sh scripts/build.sh
-          # имя release-сборки отличается (см. build.sh)
-          if [ "${KATE_RELEASE}" = "1" ]; then
-            OUT="dist/kate_web-release-$(date +%Y-%m-%d).apk"
-          else
-            OUT="dist/kate_web-$(date +%Y-%m-%d).apk"
-          fi
-          test -f "$OUT"
-          cp "$OUT" Kate.apk
+          DEBUG_OUT="dist/kate_web-$(date +%Y-%m-%d).apk"
+          test -f "$DEBUG_OUT"
+          cp "$DEBUG_OUT" Kate-debug.apk
+
+          # 2) release-сборка из того же дерева: f69 убирает debuggable.
+          # build.sh в release-режиме сам проверит, что атрибут стал false.
+          KATE_RELEASE=1 sh patches/f69_release_manifest.sh
+          KATE_RELEASE=1 sh scripts/build.sh
+          RELEASE_OUT="dist/kate_web-release-$(date +%Y-%m-%d).apk"
+          test -f "$RELEASE_OUT"
+          cp "$RELEASE_OUT" Kate.apk
 
           python3 - <<'PY'
           import json, os
@@ -108,29 +111,31 @@ jobs:
       - name: Verify APK (gates)
         run: |
           set -euo pipefail
-          echo "KATE_RELEASE=${KATE_RELEASE}"
 
-          # G-02/S-02: подпись только известным ключом. Отпечаток debug-ключа
+          # G-02/S-02: оба APK подписаны известным ключом. Отпечаток debug-ключа
           # (SHA-256). При смене ключа по решению S-02 обновить здесь.
           EXPECTED_FP="62B51A8E2FD248FD48A1F5A1DBBB884A66E6C6EED368C55975285C25696BD2F4"
-          keytool -printcert -jarfile Kate.apk > cert.txt
-          FP=$(awk '/SHA256:/{print $2; exit}' cert.txt | tr -d ':')
-          echo "signer SHA-256: $FP"
-          if [ "$FP" != "$EXPECTED_FP" ]; then
-            echo "release gate: APK подписан неизвестным ключом" >&2
-            exit 1
-          fi
-
-          # G-01/S-01: debuggable в релизе. Пока решение S-01 не принято и
-          # KATE_RELEASE!=1, это предупреждение; с KATE_RELEASE=1 — ошибка.
-          rm -rf verify-decode
-          java -jar tools/apktool_2.12.1.jar d -s -f -o verify-decode Kate.apk >/dev/null
-          if grep -q 'android:debuggable="true"' verify-decode/AndroidManifest.xml; then
-            if [ "${KATE_RELEASE}" = "1" ]; then
-              echo "release gate: APK debuggable, а KATE_RELEASE=1" >&2
+          for APK in Kate.apk Kate-debug.apk; do
+            keytool -printcert -jarfile "$APK" > "cert-${APK}.txt"
+            FP=$(awk '/SHA256:/{print $2; exit}' "cert-${APK}.txt" | tr -d ':')
+            echo "$APK signer SHA-256: $FP"
+            if [ "$FP" != "$EXPECTED_FP" ]; then
+              echo "release gate: $APK подписан неизвестным ключом" >&2
               exit 1
             fi
-            echo "::warning::APK содержит debuggable=true (S-01); релиз собран в debug-режиме"
+          done
+
+          # G-01/S-01: у релиза debuggable нет, у debug-ассета — есть.
+          rm -rf verify-release verify-debug
+          java -jar tools/apktool_2.12.1.jar d -s -f -o verify-release Kate.apk >/dev/null
+          java -jar tools/apktool_2.12.1.jar d -s -f -o verify-debug Kate-debug.apk >/dev/null
+          if ! grep -q 'android:debuggable="false"' verify-release/AndroidManifest.xml; then
+            echo "release gate: Kate.apk должен быть с debuggable=false" >&2
+            exit 1
+          fi
+          if ! grep -q 'android:debuggable="true"' verify-debug/AndroidManifest.xml; then
+            echo "release gate: Kate-debug.apk должен быть с debuggable=true" >&2
+            exit 1
           fi
 
           # T04/G-03: versionCode собранного дерева и version.json совпадают
@@ -155,6 +160,7 @@ jobs:
           name: kate-apk
           path: |
             Kate.apk
+            Kate-debug.apk
             version.json
 
       - name: Publish release
@@ -173,22 +179,24 @@ jobs:
               if [ -n "$TAG_NOTES" ]; then NOTES="$TAG_NOTES"; fi
             fi
           fi
+          # состав релиза: основной APK для автообновления и debug для диагностики
+          NOTES=$(printf '%s\n\n`Kate.apk` — release (`debuggable=false`), `Kate-debug.apk` — debug (`run-as`, для диагностики).' "$NOTES")
           printf '%s\n' "$NOTES" > release-notes.txt
           if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
             TAG="${GITHUB_REF_NAME}"
             if gh release view "$TAG" >/dev/null 2>&1; then
-              gh release upload "$TAG" Kate.apk version.json --clobber
+              gh release upload "$TAG" Kate.apk Kate-debug.apk version.json --clobber
               gh release edit "$TAG" --title "$VN" --notes-file release-notes.txt
             else
-              gh release create "$TAG" Kate.apk version.json \
+              gh release create "$TAG" Kate.apk Kate-debug.apk version.json \
                 --title "$VN" --notes-file release-notes.txt
             fi
           else
             TAG="v${VN}"
             if gh release view "$TAG" >/dev/null 2>&1; then
-              gh release upload "$TAG" Kate.apk version.json --clobber
+              gh release upload "$TAG" Kate.apk Kate-debug.apk version.json --clobber
             else
-              gh release create "$TAG" Kate.apk version.json \
+              gh release create "$TAG" Kate.apk Kate-debug.apk version.json \
                 --target "$GITHUB_SHA" --title "$VN" --notes-file release-notes.txt
             fi
           fi
