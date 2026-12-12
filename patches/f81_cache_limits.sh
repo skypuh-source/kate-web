@@ -372,9 +372,9 @@ if "f81_cache_limits" not in s:
 
     cmp-long v3, v12, v14
 
-    if-ltz v3, :f81_el_next
-
-    goto :f81_el_next
+    # f81: текущий не старше кандидата -> следующий; иначе проваливаемся
+    # в :f81_el_take (выбираем файл с минимальным lastModified)
+    if-gez v3, :f81_el_next
 
     :f81_el_take
     move-object v8, v11

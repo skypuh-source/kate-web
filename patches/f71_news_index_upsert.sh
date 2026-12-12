@@ -81,8 +81,7 @@ repl_update = """.method public final update(Landroid/database/sqlite/SQLiteData
 
     # f71_news_index_upsert: миграция 184 -> 185, индекс ленты
     const/16 v0, 0xb8
-    if-ne p2, v0, :f71_news_index
-    goto :f71_news_index_end
+    if-ne p2, v0, :f71_news_index_end
 
     :f71_news_index
     const-string v0, "create index if not exists index_news_1 on news(account_id, is_comments, date desc, _id desc)"

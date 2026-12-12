@@ -207,7 +207,10 @@ else:
 
     cmp-long v10, v8, v3
 
-    if-nez v10, :f68b_c_yes
+    # f68b: совпали и aid, и owner_id — трек уже есть
+    if-eqz v10, :f68b_c_yes
+
+    goto :f68b_c_next
 
     :f68b_c_next
     add-int/lit8 v6, v6, 0x1
@@ -276,6 +279,8 @@ else:
 
     cmp-long v7, v8, v3
 
+    # f68b_audio: лента по убыванию даты — вставляем перед первым более
+    # старым элементом (existing.date < new.date), новые/равные пропускаем
     if-ltz v7, :f68b_m_insert
 
     add-int/lit8 v6, v6, 0x1

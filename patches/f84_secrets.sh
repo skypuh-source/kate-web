@@ -162,13 +162,13 @@ SECRETS = r'''.class public abstract Lcom/perm/kate/KateSecrets;
 .method public static encrypt(Ljava/lang/String;)Ljava/lang/String;
     .locals 8
 
-    if-nez p0, :f84_e_null
+    if-eqz p0, :f84_e_null
 
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 
     move-result v0
 
-    if-nez v0, :f84_e_null
+    if-eqz v0, :f84_e_null
 
     const-string v0, "enc2:"
 
@@ -176,13 +176,15 @@ SECRETS = r'''.class public abstract Lcom/perm/kate/KateSecrets;
 
     move-result v0
 
-    if-eqz v0, :f84_e_ret
+    # f84_secrets: уже зашифровано — не шифруем повторно
+    if-nez v0, :f84_e_ret
 
     invoke-static {}, Lcom/perm/kate/KateSecrets;->getKey()Ljavax/crypto/SecretKey;
 
     move-result-object v0
 
-    if-nez v0, :f84_e_ret
+    # f84_secrets: без Keystore оставляем строку как есть
+    if-eqz v0, :f84_e_ret
 
     :try_start_e
     const-string v1, "AES/GCM/NoPadding"
@@ -269,7 +271,7 @@ SECRETS = r'''.class public abstract Lcom/perm/kate/KateSecrets;
 .method public static decrypt(Ljava/lang/String;)Ljava/lang/String;
     .locals 8
 
-    if-nez p0, :f84_d_null
+    if-eqz p0, :f84_d_null
 
     const-string v0, "enc2:"
 
@@ -320,13 +322,12 @@ SECRETS = r'''.class public abstract Lcom/perm/kate/KateSecrets;
 
     move-result-object v0
 
-    if-nez v0, :f84_d_fail
+    if-eqz v0, :f84_d_fail
 
-    new-instance v1, Ljavax/crypto/spec/SecretKeySpec;
-
-    const-string v5, "AES"
-
-    invoke-direct {v1, v0, v5}, Ljavax/crypto/spec/SecretKeySpec;-><init>([BLjava/lang/String;)V
+    # f84_secrets: getKey() уже возвращает SecretKey из AndroidKeyStore;
+    # SecretKeySpec([B,...) здесь недопустим (ключ — не byte[]), передаём
+    # ключ в Cipher.init напрямую, как в encrypt().
+    move-object v1, v0
 
     const-string v0, "AES/GCM/NoPadding"
 
@@ -375,7 +376,7 @@ SECRETS = r'''.class public abstract Lcom/perm/kate/KateSecrets;
 .method public static hashPassword(Ljava/lang/String;)Ljava/lang/String;
     .locals 10
 
-    if-nez p0, :f84_h_null
+    if-eqz p0, :f84_h_null
 
     const-string v0, "pbkdf2:"
 
@@ -405,7 +406,8 @@ SECRETS = r'''.class public abstract Lcom/perm/kate/KateSecrets;
 
     const/16 v3, 0x1a
 
-    if-lt v2, v3, :f84_h_sha256
+    # f84_secrets: SHA-256 только там, где он есть (API 26+)
+    if-ge v2, v3, :f84_h_sha256
 
     const-string v2, "PBKDF2WithHmacSHA1"
 
@@ -501,7 +503,7 @@ SECRETS = r'''.class public abstract Lcom/perm/kate/KateSecrets;
 .method public static isHashed(Ljava/lang/String;)Z
     .locals 1
 
-    if-nez p0, :f84_i_no
+    if-eqz p0, :f84_i_no
 
     const-string v0, "pbkdf2:"
 
@@ -520,9 +522,9 @@ SECRETS = r'''.class public abstract Lcom/perm/kate/KateSecrets;
 .method public static verifyPassword(Ljava/lang/String;Ljava/lang/String;)Z
     .locals 8
 
-    if-nez p0, :f84_v_no
+    if-eqz p0, :f84_v_no
 
-    if-nez p1, :f84_v_no
+    if-eqz p1, :f84_v_no
 
     const-string v0, "pbkdf2:"
 
@@ -593,7 +595,7 @@ SECRETS = r'''.class public abstract Lcom/perm/kate/KateSecrets;
 
     const/16 v1, 0x1a
 
-    if-lt v0, v1, :f84_v_sha256
+    if-ge v0, v1, :f84_v_sha256
 
     const-string v0, "PBKDF2WithHmacSHA1"
 
@@ -969,7 +971,8 @@ new = '''    .line 254
 
     move-result v1
 
-    if-nez v1, :f84_text_legacy
+    # f84_secrets: хэш -> флаг numeric; legacy plaintext -> regex
+    if-eqz v1, :f84_text_legacy
 
     invoke-static {p0}, Landroid/preference/PreferenceManager;->getDefaultSharedPreferences(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
@@ -1044,7 +1047,8 @@ new = '''    .line 273
 
     move-result v1
 
-    if-eqz v1, :f84_unblock_ok
+    # f84_secrets: уже хэш -> миграция не нужна
+    if-nez v1, :f84_unblock_ok
 
     invoke-static {p0, v0}, Lcom/perm/kate/BlockActivity;->setBlockPassword(Landroid/content/Context;Ljava/lang/String;)V
 

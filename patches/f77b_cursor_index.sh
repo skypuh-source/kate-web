@@ -56,7 +56,7 @@ CURSOR = '''.class public abstract Lcom/perm/kate/KateCursor;
 
     move-result v0
 
-    if-ltz v0, :f77b_str_ok
+    if-gez v0, :f77b_str_ok
 
     const/4 v0, 0x0
 
@@ -89,7 +89,7 @@ CURSOR = '''.class public abstract Lcom/perm/kate/KateCursor;
 
     move-result v0
 
-    if-ltz v0, :f77b_int_ok
+    if-gez v0, :f77b_int_ok
 
     const/4 v0, 0x0
 
@@ -122,7 +122,7 @@ CURSOR = '''.class public abstract Lcom/perm/kate/KateCursor;
 
     move-result v0
 
-    if-ltz v0, :f77b_long_ok
+    if-gez v0, :f77b_long_ok
 
     const-wide/16 v0, 0x0
 
@@ -155,7 +155,7 @@ CURSOR = '''.class public abstract Lcom/perm/kate/KateCursor;
 
     move-result v0
 
-    if-ltz v0, :f77b_null_ok
+    if-gez v0, :f77b_null_ok
 
     const/4 v0, 0x1
 

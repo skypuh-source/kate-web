@@ -153,13 +153,13 @@ POLICY = '''.class public abstract Lcom/perm/kate/KateWebPolicy;
     .locals 3
 
     # f80_components: только https://*.vk.com и https://*.vk.ru
-    if-nez p0, :f80_no
+    if-eqz p0, :f80_no
 
     invoke-virtual {p0}, Landroid/net/Uri;->getScheme()Ljava/lang/String;
 
     move-result-object v0
 
-    if-nez v0, :f80_no
+    if-eqz v0, :f80_no
 
     const-string v1, "https"
 
@@ -167,13 +167,13 @@ POLICY = '''.class public abstract Lcom/perm/kate/KateWebPolicy;
 
     move-result v1
 
-    if-nez v1, :f80_no
+    if-eqz v1, :f80_no
 
     invoke-virtual {p0}, Landroid/net/Uri;->getHost()Ljava/lang/String;
 
     move-result-object v0
 
-    if-nez v0, :f80_no
+    if-eqz v0, :f80_no
 
     sget-object v1, Ljava/util/Locale;->US:Ljava/util/Locale;
 
@@ -187,7 +187,7 @@ POLICY = '''.class public abstract Lcom/perm/kate/KateWebPolicy;
 
     move-result v2
 
-    if-nez v2, :f80_c1
+    if-nez v2, :f80_allow
 
     const-string v1, "vk.ru"
 
@@ -195,21 +195,15 @@ POLICY = '''.class public abstract Lcom/perm/kate/KateWebPolicy;
 
     move-result v2
 
-    if-nez v2, :f80_c2
+    if-nez v2, :f80_allow
 
-    :f80_c1
-    const/4 v0, 0x1
-
-    return v0
-
-    :f80_c2
     const-string v1, ".vk.com"
 
     invoke-virtual {v0, v1}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
 
     move-result v2
 
-    if-nez v2, :f80_c3
+    if-nez v2, :f80_allow
 
     const-string v1, ".vk.ru"
 
@@ -217,15 +211,15 @@ POLICY = '''.class public abstract Lcom/perm/kate/KateWebPolicy;
 
     move-result v2
 
-    if-nez v2, :f80_no
-
-    :f80_c3
-    const/4 v0, 0x1
-
-    return v0
+    if-nez v2, :f80_allow
 
     :f80_no
     const/4 v0, 0x0
+
+    return v0
+
+    :f80_allow
+    const/4 v0, 0x1
 
     return v0
 .end method
@@ -281,7 +275,8 @@ if "f80_components" not in s:
 
     move-result v2
 
-    if-eqz v2, :f80_captcha_ok
+    # f80_components: разрешённый хост -> обычная обработка; иначе блок
+    if-nez v2, :f80_captcha_ok
 
     const/4 p1, 0x1
 

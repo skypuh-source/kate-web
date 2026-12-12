@@ -179,6 +179,8 @@ inject = """    invoke-static {v1, v2}, Lcom/perm/kate/NewsFragment;->-$$Nest$mc
 
     cmp-long v11, v12, v7
 
+    # f60_news_audio_merge: лента по убыванию даты — вставляем перед первым
+    # более старым элементом (existing.date < audio.date)
     if-ltz v11, :cond_f60_insert
 
     add-int/lit8 v10, v10, 0x1

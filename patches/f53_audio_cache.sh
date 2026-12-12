@@ -132,6 +132,7 @@ MANAGER = '''.class public final Lcom/perm/kate/audio_cache/AudioCacheManager;
 
     move-result v0
 
+    # f53: пустой url кэшировать нечем
     if-nez v0, :add_ret_empty
 
     iget-object v0, p0, Lcom/perm/kate/api/Audio;->url:Ljava/lang/String;
@@ -538,6 +539,7 @@ MANAGER = '''.class public final Lcom/perm/kate/audio_cache/AudioCacheManager;
 
     cmp-long v3, v12, v14
 
+    # f53: текущий старше кандидата -> берём его как самого старого
     if-ltz v3, :el_take
 
     goto :el_next
@@ -1358,6 +1360,7 @@ FETCH = '''.class final Lcom/perm/kate/audio_cache/AudioCacheManager$4;
 
     move-result v2
 
+    # f53: пустой ответ — неудача
     if-nez v2, :fetch_fail
 
     const/4 v2, 0x0

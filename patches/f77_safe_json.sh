@@ -95,7 +95,8 @@ if MARK not in s:
 
     move-result v7
 
-    if-eqz v7, :f77_nf_keep
+    # пусто -> оставляем parse_failed как есть; непусто -> снимаем ошибку
+    if-nez v7, :f77_nf_keep
 
     const/4 v7, 0x0
 
@@ -191,9 +192,12 @@ if MARK not in s:
 
     move-result-object p0
 
-    # f77_safe_json: битый рекламный блок
-    if-eqz p0, :f77_ni_ads_arr
+    # f77_safe_json: битый рекламный блок -> элемент пропускается (v7 == null)
+    if-eqz p0, :f77_ni_ads_null
 
+    goto/16 :f77_ni_ads_arr
+
+    :f77_ni_ads_null
     return-object v7
 
     :f77_ni_ads_arr
@@ -201,8 +205,11 @@ if MARK not in s:
 
     move-result-object p0
 
-    if-eqz p0, :f77_ni_ads_obj
+    if-eqz p0, :f77_ni_ads_null2
 
+    goto/16 :f77_ni_ads_obj
+
+    :f77_ni_ads_null2
     return-object v7
 
     :f77_ni_ads_obj
@@ -234,9 +241,7 @@ if MARK not in s:
     move-result-object p0
 
     # f77_safe_json: нет post — track_code не нужен
-    if-eqz p0, :f77_ni_post
-
-    goto/16 :f77_ni_post_done
+    if-eqz p0, :f77_ni_post_done
 
     :f77_ni_post
     .line 91
@@ -344,9 +349,7 @@ if MARK not in s:
     move-result-object p1
 
     # f77_safe_json: нет friends
-    if-eqz p1, :f77_ni_fr_obj
-
-    goto/16 :cond_13
+    if-eqz p1, :cond_13
 
     :f77_ni_fr_obj
     .line 230
@@ -355,9 +358,7 @@ if MARK not in s:
     move-result-object p1
 
     # f77_safe_json: нет массива friends
-    if-eqz p1, :f77_ni_fr_arr
-
-    goto/16 :cond_13
+    if-eqz p1, :cond_13
 
     :f77_ni_fr_arr
 ''',
@@ -393,9 +394,7 @@ if MARK not in s:
     move-result-object v3
 
     # f77_safe_json: битая статистика
-    if-eqz v3, :f77_ni_stats
-
-    goto/16 :f77_ni_stats_next
+    if-eqz v3, :f77_ni_stats_next
 
     :f77_ni_stats
     .line 325
@@ -485,9 +484,7 @@ if MARK not in s:
     move-result-object v4
 
     # f77_safe_json: нет ряда кнопок
-    if-eqz v4, :f77_kb_row
-
-    goto/16 :f77_kb_next_row
+    if-eqz v4, :f77_kb_next_row
 
     :f77_kb_row
     .line 168
@@ -509,9 +506,7 @@ if MARK not in s:
     move-result-object v7
 
     # f77_safe_json: нет кнопки
-    if-eqz v7, :f77_kb_btn
-
-    goto/16 :f77_kb_next_btn
+    if-eqz v7, :f77_kb_next_btn
 
     :f77_kb_btn
     .line 171
@@ -537,9 +532,7 @@ if MARK not in s:
     move-result-object v9
 
     # f77_safe_json: битая кнопка без action
-    if-eqz v9, :f77_kb_action
-
-    goto/16 :f77_kb_next_btn
+    if-eqz v9, :f77_kb_next_btn
 
     :f77_kb_action
     .line 174
@@ -616,9 +609,7 @@ if MARK not in s:
     move-result-object v7
 
     # f77_safe_json: битый элемент поиска
-    if-eqz v7, :f77_sd_peer
-
-    goto/16 :f77_sd_next
+    if-eqz v7, :f77_sd_next
 
     :f77_sd_peer
     .line 352
@@ -691,8 +682,11 @@ if MARK not in s:
 
     move-result-object v3
 
-    if-eqz v3, :f77_lp_updates
+    if-eqz v3, :f77_lp_skip
 
+    goto/16 :f77_lp_updates
+
+    :f77_lp_skip
     return-void
 
     :f77_lp_updates

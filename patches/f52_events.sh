@@ -264,6 +264,7 @@ KATE_EVENTS = r'''.class public final Lcom/perm/kate/KateEvents;
 
     move-result v1
 
+    # f52: имя пустое — общий текст
     if-nez v1, :f52_notify_generic
 
     new-instance v1, Ljava/lang/StringBuilder;

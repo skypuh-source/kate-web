@@ -101,7 +101,7 @@ if MARK not in s:
     # f76_news_paging: после пустого хвоста сервер не дёргаем
     iget-boolean v0, p0, Lcom/perm/kate/NewsFragment;->no_more_pages:Z
 
-    if-nez v0, :f76_load_ok
+    if-eqz v0, :f76_load_ok
 
     const/4 v0, 0x3
 
@@ -146,6 +146,7 @@ if MARK not in s:
 
     move-result v3
 
+    # пусто -> оставляем прежний from; непусто -> обновляем
     if-nez v3, :f76_from_ok
 
     iput-object v2, v0, Lcom/perm/kate/NewsFragment;->from:Ljava/lang/String;
@@ -197,6 +198,7 @@ if MARK not in s:
 
     move-result v0
 
+    # пусто -> ветка конца ленты; непусто -> обычная страница
     if-eqz v0, :f76_items_present
 
     # f76_news_paging: пустой хвост — конец ленты, без рекурсии

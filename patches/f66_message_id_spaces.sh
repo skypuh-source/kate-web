@@ -132,6 +132,8 @@ new_cou = """.method public createOrUpdateMessage(Lcom/perm/kate/api/Message;JZJ
     # f66_sync: long-poll и messages.send не должны вставить две строки
     monitor-enter p0
 
+    :try_start_f66
+
     # f64_dedupe_cmid: long-poll приносит глобальный id, history — cmid.
     # Если id и cmid расходятся, ищем строку с этим cmid в треде и
     # переиспользуем её message_id, чтобы не вставлять вторую строку.
@@ -240,6 +242,8 @@ new_cou = """.method public createOrUpdateMessage(Lcom/perm/kate/api/Message;JZJ
     monitor-exit p0
 
     throw v0
+
+    .catchall {:try_start_f66 .. :try_end_f66} :catchall_f66
 .end method"""
 replace_method(DH, ".method public createOrUpdateMessage(Lcom/perm/kate/api/Message;JZJ)Z", new_cou)
 

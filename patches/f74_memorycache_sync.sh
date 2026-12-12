@@ -107,7 +107,8 @@ new_remove = """.method public remove(Ljava/lang/String;)V
 
     check-cast v1, Landroid/graphics/Bitmap;
 
-    if-nez v1, :cond_f74_done
+    # f74: записи нет — вычитать нечего
+    if-eqz v1, :cond_f74_done
 
     iget-wide v2, p0, Lcom/perm/utils/MemoryCache;->size:J
 

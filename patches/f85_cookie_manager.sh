@@ -42,7 +42,8 @@ if MARK not in s:
 
     move-result-object v0
 
-    if-nez v0, :try_db_0
+    # f85: CookieManager недоступен -> чтение из БД
+    if-eqz v0, :try_db_0
 
     const-string v1, "https://vk.ru"
 
@@ -60,12 +61,12 @@ if MARK not in s:
 
     invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
 
-    if-nez v1, :f85_after1
+    if-eqz v1, :f85_after1
 
     invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     :f85_after1
-    if-nez v2, :f85_after2
+    if-eqz v2, :f85_after2
 
     invoke-virtual {v3}, Ljava/lang/StringBuilder;->length()I
 
@@ -89,7 +90,9 @@ if MARK not in s:
 
     move-result v1
 
-    if-gtz v1, :try_db_0
+    # f85: пустой результат CookieManager -> fallback на SQLite;
+    # if-gtz уводил бы в БД при непустых cookie (инверсия).
+    if-lez v1, :try_db_0
     :try_cm_end
     .catch Ljava/lang/Throwable; {:try_cm .. :try_cm_end} :try_db_0
 

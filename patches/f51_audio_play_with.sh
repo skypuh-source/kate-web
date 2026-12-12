@@ -170,7 +170,8 @@ PLAYWITH = '''.class public final Lcom/perm/kate/AudioPlayWith;
 
     move-result v2
 
-    if-eqz v2, :f51_open_a1
+    # f51: пустой url — нечего открывать
+    if-nez v2, :f51_open_a1
 
     invoke-static {v1}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
 

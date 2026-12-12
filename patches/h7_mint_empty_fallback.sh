@@ -35,7 +35,8 @@ block = """    if-eqz v7, :goto_old_path
 
     move-result v1
 
-    if-nez v1, :goto_old_path
+    # h7: length == 0 (пустая строка) -> legacy cookie-mint
+    if-eqz v1, :goto_old_path
 """
 
 if s.count(anchor) != 1:

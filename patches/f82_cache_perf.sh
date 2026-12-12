@@ -176,7 +176,9 @@ if "f82_cache_perf" not in s:
 
     move-result v0
 
-    if-gtz v0, :f82_is_done
+    # f82: getCacheSizeFromPreferences возвращает 20/30/150; ноль/минус —
+    # единственный случай «лимит отключён»
+    if-lez v0, :f82_is_done
 
     int-to-long v1, v0
 
@@ -255,9 +257,9 @@ if "f82_cache_perf" not in s:
 
     cmp-long v0, v14, v12
 
-    if-ltz v0, :f82_is_next
-
-    goto :f82_is_next
+    # f82: кандидат не старше текущего -> оставляем; иначе проваливаемся
+    # в :f82_is_take (выбираем файл с минимальным lastModified)
+    if-gez v0, :f82_is_next
 
     :f82_is_take
     move-object v10, v11

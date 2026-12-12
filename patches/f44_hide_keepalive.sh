@@ -155,7 +155,8 @@ if "key_hide_keepalive" not in s:
 
     move-result-object v1
 
-    if-eqz v9, :cond_priority_hidden
+    # f44: скрытый режим -> PRIORITY_MIN
+    if-nez v9, :cond_priority_hidden
 
     const/4 v2, -0x1
 

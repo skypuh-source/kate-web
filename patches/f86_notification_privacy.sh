@@ -52,7 +52,8 @@ if MARK not in s:
 
     move-result v0
 
-    if-nez v0, :f86_done
+    # f86: настройка выключена -> ничего не меняем
+    if-eqz v0, :f86_done
 
     # private: система покажет lockscreen-версию ниже
     const/4 v0, 0x0
@@ -73,7 +74,9 @@ if MARK not in s:
 
     move-result v1
 
-    if-nez v1, :f86_public
+    # f86: не заблокировано -> обезличивание не нужно; заблокировано ->
+    # проваливаемся в блок ниже
+    if-eqz v1, :f86_public
 
     # устройство заблокировано — обезличиваем и основное содержимое
     sget v1, Lcom/perm/kate/R$string;->label_menu_messages:I

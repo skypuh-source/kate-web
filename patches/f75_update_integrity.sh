@@ -148,7 +148,8 @@ verifier = r'''.class public final Lcom/perm/utils/KateUpdateVerifier;
 
     array-length v1, v0
 
-    if-nez v1, :cond_fail
+    # f75: пустой массив подписей -> отказ
+    if-eqz v1, :cond_fail
 
     const/4 v1, 0x0
 
@@ -225,6 +226,7 @@ verifier = r'''.class public final Lcom/perm/utils/KateUpdateVerifier;
 
     move-result v4
 
+    # f75: пустой sha -> ветка удаления (cond_empty), непустой -> сохранение
     if-eqz v4, :cond_save
 
     :cond_empty
@@ -313,7 +315,9 @@ verifier = r'''.class public final Lcom/perm/utils/KateUpdateVerifier;
 
     const/16 v6, 0x10
 
-    if-lt v5, v6, :cond_2
+    # f75: ведущий "0" нужен для байтов < 0x10 (иначе хэш не совпадёт
+    # с каноническим sha256 из version.json)
+    if-ge v5, v6, :cond_2
 
     const-string v6, "0"
 
@@ -525,7 +529,8 @@ verifier = r'''.class public final Lcom/perm/utils/KateUpdateVerifier;
 
     move-result v3
 
-    if-eqz v3, :cond_no_hash
+    # f75: пустой sha -> проверять нечего
+    if-nez v3, :cond_no_hash
 
     new-instance v3, Ljava/io/File;
 
@@ -557,6 +562,7 @@ verifier = r'''.class public final Lcom/perm/utils/KateUpdateVerifier;
 
     cmp-long v8, v6, v4
 
+    # f75: размеры не совпали -> отказ
     if-nez v8, :cond_bad_size
 
     :cond_size_ok
