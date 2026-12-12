@@ -342,7 +342,7 @@ cat > "$D/KateDbErrorHandler.smali" <<'SMALI'
 .source "KateDbErrorHandler.java"
 
 # interfaces
-.implements Landroid/database/sqlite/DatabaseErrorHandler;
+.implements Landroid/database/DatabaseErrorHandler;
 
 
 # direct methods
@@ -433,7 +433,7 @@ new_ctor = """    # f70_db_reliability: свой обработчик повре
 
     const-string v2, "kate.db"
 
-    invoke-direct/range {v0 .. v5}, Landroid/database/sqlite/SQLiteOpenHelper;-><init>(Landroid/content/Context;Ljava/lang/String;Landroid/database/sqlite/SQLiteDatabase$CursorFactory;ILandroid/database/sqlite/DatabaseErrorHandler;)V"""
+    invoke-direct/range {v0 .. v5}, Landroid/database/sqlite/SQLiteOpenHelper;-><init>(Landroid/content/Context;Ljava/lang/String;Landroid/database/sqlite/SQLiteDatabase$CursorFactory;ILandroid/database/DatabaseErrorHandler;)V"""
 
 if "KateDbErrorHandler" not in s:
     assert s.count(old_ctor) == 1, "f70: конструктор OpenHelper не найден однозначно"

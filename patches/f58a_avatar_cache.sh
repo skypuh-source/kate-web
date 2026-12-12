@@ -19,19 +19,19 @@ cd "$K" || exit 1
 python3 - <<'EOF'
 import re
 
-# 1. preferences.xml
-p = "decode/res/xml/preferences.xml"
-s = open(p).read()
+# 1. preferences.xml (оба варианта: на API 22+ используется xml-v22)
 old = 'android:key="image_cache_size_2" android:defaultValue="1"'
 new = 'android:key="image_cache_size_2" android:defaultValue="2"'
-if old in s:
-    s = s.replace(old, new, 1)
-    open(p, "w").write(s)
-    print("f58a preferences.xml: defaultValue 1 -> 2")
-elif new in s:
-    print("f58a preferences.xml: уже применён")
-else:
-    raise SystemExit("f58a: якорь defaultValue не найден")
+for p in ("decode/res/xml/preferences.xml", "decode/res/xml-v22/preferences.xml"):
+    s = open(p).read()
+    if old in s:
+        s = s.replace(old, new, 1)
+        open(p, "w").write(s)
+        print("f58a %s: defaultValue 1 -> 2" % p)
+    elif new in s:
+        print("f58a %s: уже применён" % p)
+    else:
+        raise SystemExit("f58a: якорь defaultValue не найден в " + p)
 
 # 2. ImageLoader: дефолт "1" -> "2"
 p = "decode/smali/com/perm/kate/ImageLoader.smali"

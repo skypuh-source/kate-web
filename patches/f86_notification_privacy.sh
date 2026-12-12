@@ -158,20 +158,21 @@ else:
 
 # --- preferences.xml: чекбокс настройки -----------------------------------
 
-p = "decode/res/xml/preferences.xml"
-with open(p, encoding="utf-8") as f:
-    x = f.read()
-
-if "key_notif_hide_lock" not in x:
-    old = '            <CheckBoxPreference android:title="@string/message_in_notification" android:key="@string/key_message_in_notification" android:summary="@string/message_in_notification_summary" android:defaultValue="true" />\n'
-    new = old + '            <CheckBoxPreference android:title="Скрывать текст на экране блокировки" android:key="key_notif_hide_lock" android:summary="Показывать «Новое сообщение» вместо текста, пока устройство заблокировано" android:defaultValue="true" />\n'
-    assert x.count(old) == 1, "f86: preferences.xml — шаблон не найден"
-    x = x.replace(old, new, 1)
-    with open(p, "w", encoding="utf-8") as f:
-        f.write(x)
-    print("f86: preferences.xml — чекбокс добавлен")
-else:
-    print("f86: preferences.xml — уже есть")
+old = '            <CheckBoxPreference android:title="@string/message_in_notification" android:key="@string/key_message_in_notification" android:summary="@string/message_in_notification_summary" android:defaultValue="true" />\n'
+new = old + '            <CheckBoxPreference android:title="Скрывать текст на экране блокировки" android:key="key_notif_hide_lock" android:summary="Показывать «Новое сообщение» вместо текста, пока устройство заблокировано" android:defaultValue="true" />\n'
+# На API 22+ PreferenceActivity читает res/xml-v22/preferences.xml,
+# поэтому настройку нужно добавлять в оба варианта.
+for p in ("decode/res/xml/preferences.xml", "decode/res/xml-v22/preferences.xml"):
+    with open(p, encoding="utf-8") as f:
+        x = f.read()
+    if "key_notif_hide_lock" not in x:
+        assert x.count(old) == 1, "f86: %s — шаблон не найден" % p
+        x = x.replace(old, new, 1)
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(x)
+        print("f86: %s — чекбокс добавлен" % p)
+    else:
+        print("f86: %s — уже есть" % p)
 
 print("f86: готово")
 PYEOF

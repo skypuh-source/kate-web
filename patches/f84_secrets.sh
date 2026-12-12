@@ -547,7 +547,8 @@ SECRETS = r'''.class public abstract Lcom/perm/kate/KateSecrets;
 
     move-result v2
 
-    if-gez v2, :f84_v_fail
+    # f84_secrets: indexOf == -1 -> битый формат
+    if-ltz v2, :f84_v_fail
 
     const/4 v1, 0x0
 
@@ -571,7 +572,7 @@ SECRETS = r'''.class public abstract Lcom/perm/kate/KateSecrets;
 
     move-result v5
 
-    if-gez v5, :f84_v_fail
+    if-ltz v5, :f84_v_fail
 
     const/4 v1, 0x0
 
