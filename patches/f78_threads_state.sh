@@ -24,7 +24,13 @@
 #     KateThreads.start(thread) — поток исполняется в пуле;
 #   * MessageThreadFragment.refresh(), MessageThreadFragment$11.error/
 #     ready(), NewsFragment$5$1.run() проверяют getActivity() и молча
-#     выходят, если фрагмент уже откреплён;
+#     выходят, если фрагмент уже откреплён.
+#     Исправление 2026-12-13: ветка была записана как `if-eqz v0, :ok`,
+#     что в smali означает переход при НУЛЕ, поэтому guard выходил при
+#     НЕнулевой активности. На практике refresh() завершался сразу, история
+#     переписки не запрашивалась (в диалоге видно только превью). Заменено
+#     на `if-nez v0, :ok`: ненулевая активность продолжает работу, нулевая
+#     уходит в return;
 #   * KApplication создаёт KateSessionList/KateSessionMap — подклассы
 #     ArrayList/HashMap с synchronized-методами и снимком iterator/keySet/
 #     entrySet; типы полей не меняются, поэтому остальной код не правится;
@@ -756,7 +762,7 @@ if "f78_mtf_refresh_ok" not in s:
 
     move-result-object v0
 
-    if-eqz v0, :f78_mtf_refresh_ok
+    if-nez v0, :f78_mtf_refresh_ok
 
     return-void
 
@@ -789,7 +795,7 @@ if "f78_mtf_ready_ok" not in s:
 
     move-result-object v0
 
-    if-eqz v0, :f78_mtf_ready_ok
+    if-nez v0, :f78_mtf_ready_ok
 
     return-void
 
@@ -819,7 +825,7 @@ if "f78_mtf_error_ok" not in s:
 
     move-result-object v0
 
-    if-eqz v0, :f78_mtf_error_ok
+    if-nez v0, :f78_mtf_error_ok
 
     return-void
 
@@ -854,7 +860,7 @@ if "f78_nf_cursor_ok" not in s:
 
     move-result-object v0
 
-    if-eqz v0, :f78_nf_cursor_ok
+    if-nez v0, :f78_nf_cursor_ok
 
     return-void
 
