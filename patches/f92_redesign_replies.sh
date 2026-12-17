@@ -406,7 +406,7 @@ new = """.method public static convert(Lorg/json/JSONObject;)Lcom/perm/kate/api/
 
     move-result v15
 
-    if-nez v15, :cond_sign
+    if-eqz v15, :cond_sign
 
     neg-long v8, v8
 
