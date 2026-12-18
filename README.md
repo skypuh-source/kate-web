@@ -101,6 +101,7 @@ LongPoll запускается через `messages.getLongPollServer` и оп�
 | `scripts/build.sh` | сборка, подпись и проверка APK |
 | `scripts/check_scope.sh` | проверка состава репозитория |
 | `scripts/check_privacy.sh` | проверка на личные данные |
+| `scripts/release_notes.sh` | release notes из тега или CHANGELOG |
 | `tools/apktool_2.12.1.jar` | apktool |
 | `keys/debug.keystore` | ключ подписи; не пересоздавать |
 | `.github/workflows/` | release и privacy CI |
@@ -124,7 +125,7 @@ LongPoll запускается через `messages.getLongPollServer` и оп�
 
 - `orig/`, `patches/`, `tools/`, `keys/` — входные данные и инструменты сборки;
 - `scripts/decode.sh`, `apply.sh`, `build.sh` — сборка;
-- `scripts/check_privacy.sh`, `check_scope.sh` и workflow `privacy`/`release` — защита и релиз;
+- `scripts/check_privacy.sh`, `check_scope.sh`, `release_notes.sh` и workflow `privacy`/`release` — защита, проверки и релиз;
 - `README.md`, `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`,
   `RELEASES.md`, `THIRD_PARTY_NOTICES.md` и `assets/mascot/` — описание, правила,
   лицензии и ассеты.
@@ -171,8 +172,10 @@ GitHub Actions собирает из одного дерева два APK: `Kate
 `check_scope` и `check_privacy`; только после этого файлы публикуются в
 Release. Для проверки без публикации запустите workflow вручную с
 `dry_run=true`: `Kate.apk`, `Kate-debug.apk` и `version.json` останутся
-артефактом прогона. Тело релиза берётся из аннотированного тега, иначе —
-строка `kate-web VN (versionCode N)`.
+артефактом прогона. Текст релиза формирует `scripts/release_notes.sh`:
+берётся тело аннотированного тега, при пустом теле — секция версии из
+[CHANGELOG.md](CHANGELOG.md), иначе строка `kate-web VN (versionCode N)`. При
+`dry_run=true` заметки проверяются и печатаются без публикации.
 
 Штатный `UpdateChecker` приложения читает `version.json` из последнего релиза и
 предлагает установить новую версию. Первый переход на сборку с GitHub-обновлениями

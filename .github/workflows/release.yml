@@ -152,6 +152,21 @@ jobs:
           sh scripts/check_scope.sh
           sh scripts/check_privacy.sh
 
+      - name: Check release notes (dry run)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          TAG=""
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          NOTES=$(sh scripts/release_notes.sh "$VN" "$VC" "$TAG")
+          if [ -z "$NOTES" ]; then
+            echo "release gate: пустые release notes" >&2
+            exit 1
+          fi
+          printf '%s\n\n`Kate.apk` — release (`debuggable=false`), `Kate-debug.apk` — debug (`run-as`, для диагностики).\n' "$NOTES"
+
       # Прогон без публикации: workflow_dispatch + dry_run=true.
       - name: Upload APK (dry run)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
@@ -169,16 +184,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          NOTES="kate-web $VN (versionCode $VC)"
+          TAG=""
           if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
-            # тело релиза — из аннотированного тега, с откатом на строку выше
-            if [ "$(git cat-file -t "refs/tags/${GITHUB_REF_NAME}" 2>/dev/null || true)" = "tag" ]; then
-              TAG_NOTES=$(git for-each-ref "refs/tags/${GITHUB_REF_NAME}" --format='%(contents)' \
-                | sed -e 's/[[:space:]]*$//' \
-                | awk 'NF{n=NR} {a[NR]=$0} END{for(i=1;i<=n;i++) print a[i]}')
-              if [ -n "$TAG_NOTES" ]; then NOTES="$TAG_NOTES"; fi
-            fi
+            TAG="${GITHUB_REF_NAME}"
           fi
+          NOTES=$(sh scripts/release_notes.sh "$VN" "$VC" "$TAG")
           # состав релиза: основной APK для автообновления и debug для диагностики
           NOTES=$(printf '%s\n\n`Kate.apk` — release (`debuggable=false`), `Kate-debug.apk` — debug (`run-as`, для диагностики).' "$NOTES")
           printf '%s\n' "$NOTES" > release-notes.txt
