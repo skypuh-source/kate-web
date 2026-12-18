@@ -110,6 +110,7 @@ LongPoll запускается через `messages.getLongPollServer` и оп�
 | `CONTRIBUTING.md` | правила вкладов и патчей |
 | `SECURITY.md` | безопасность и сообщения об уязвимостях |
 | `CHANGELOG.md` | пользовательская история изменений |
+| `RELEASES.md` | чек-лист подготовки релиза |
 | `THIRD_PARTY_NOTICES.md` | лицензии сторонних компонентов |
 
 `decode/`, `dist/`, `Kate.apk` и `version.json` создаются локально и не коммитятся.
@@ -125,7 +126,8 @@ LongPoll запускается через `messages.getLongPollServer` и оп�
 - `scripts/decode.sh`, `apply.sh`, `build.sh` — сборка;
 - `scripts/check_privacy.sh`, `check_scope.sh` и workflow `privacy`/`release` — защита и релиз;
 - `README.md`, `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`,
-  `THIRD_PARTY_NOTICES.md` и `assets/mascot/` — описание, правила, лицензии и ассеты.
+  `RELEASES.md`, `THIRD_PARTY_NOTICES.md` и `assets/mascot/` — описание, правила,
+  лицензии и ассеты.
 
 Не коммитятся: планы, журналы, аудиты, исследования, эксперименты, отдельные
 подпроекты, APK и другие артефакты сборки, логи, временные файлы и скриншоты вне README.
@@ -175,6 +177,8 @@ Release. Для проверки без публикации запустите 
 Штатный `UpdateChecker` приложения читает `version.json` из последнего релиза и
 предлагает установить новую версию. Первый переход на сборку с GitHub-обновлениями
 может потребоваться выполнить вручную.
+
+Полный чек-лист подготовки и выпуска релиза — в [RELEASES.md](RELEASES.md).
 
 ## Ограничения
 
