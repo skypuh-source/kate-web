@@ -69,7 +69,7 @@ HELPER_SOURCE = '''.class public final Lcom/perm/kate/DbCryptoFirstRun;
 
     const/16 v1, 0x17
 
-    if-ge v0, v1, :mp_ret
+    if-lt v0, v1, :mp_ret
 
     sget-boolean v0, Lcom/perm/kate/DbCryptoFirstRun;->shown:Z
 
@@ -116,7 +116,7 @@ HELPER_SOURCE = '''.class public final Lcom/perm/kate/DbCryptoFirstRun;
 
     move-result v2
 
-    if-nez v2, :sp_check_asked
+    if-eqz v2, :sp_check_asked
 
     return-void
 
@@ -127,7 +127,7 @@ HELPER_SOURCE = '''.class public final Lcom/perm/kate/DbCryptoFirstRun;
 
     move-result v2
 
-    if-nez v2, :sp_build
+    if-eqz v2, :sp_build
 
     return-void
 
