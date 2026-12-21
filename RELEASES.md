@@ -16,6 +16,7 @@
    sh scripts/build.sh
    sh scripts/check_scope.sh
    sh scripts/check_privacy.sh
+   sh scripts/check_patches.sh
    ```
 
 4. Проверить изменения на устройстве с живой сессией VK по чек-листу
@@ -50,7 +51,7 @@ git push origin v133.xx
 - `versionName` и монотонный `versionCode`;
 - оба APK: `Kate.apk` (`debuggable=false`) и `Kate-debug.apk`
   (`debuggable=true`);
-- гейты `Verify APK`, `check_scope`, `check_privacy`;
+- гейты `Verify APK`, `check_scope`, `check_privacy`, `check_patches`;
 - сформированный текст release notes;
 - артефакты прогона; релиз при `dry_run=true` не публикуется.
 
@@ -68,7 +69,7 @@ git push origin v133.xx
 ## Запреты
 
 - Не пересоздавать `keys/debug.keystore`: смена ключа ломает обновления.
-- Не ослаблять гейты `Verify APK`, `check_scope`, `check_privacy`.
+- Не ослаблять гейты `Verify APK`, `check_scope`, `check_privacy`, `check_patches`.
 - Не смешивать в релизном коммите/теге посторонние патчи и локальные файлы.
 - Не публиковать APK и notes с токенами, cookie, uid и персональными данными.
 - Не отключать проверку подписи и `versionCode`.

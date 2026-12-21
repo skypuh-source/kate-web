@@ -8,6 +8,10 @@ import sys
 f = sys.argv[1]
 s = open(f).read()
 
+if "Lcom/perm/kate/api/WebChannel;->getToken" in s:
+    print("f2: уже применён")
+    sys.exit(0)
+
 block = """    invoke-static {}, Lcom/perm/kate/api/WebChannel;->throttle()V
 
     invoke-static {}, Lcom/perm/kate/api/WebChannel;->getToken()Ljava/lang/String;
@@ -39,7 +43,6 @@ block = """    invoke-static {}, Lcom/perm/kate/api/WebChannel;->throttle()V
 anchor = """    .line 128
     invoke-static {}, Ljava/util/Calendar;->getInstance()Ljava/util/Calendar;"""
 assert anchor in s, "anchor sendRequest не найден"
-assert "WebChannel" not in s, "патч уже применён"
 s = s.replace(anchor, block.strip("\n") + "\n" + anchor, 1)
 
 old_host = 'const-string v1, "https://api.vk.ru/method/"'

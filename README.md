@@ -101,6 +101,7 @@ LongPoll запускается через `messages.getLongPollServer` и оп�
 | `scripts/build.sh` | сборка, подпись и проверка APK |
 | `scripts/check_scope.sh` | проверка состава репозитория |
 | `scripts/check_privacy.sh` | проверка на личные данные |
+| `scripts/check_patches.sh` | синтаксис скриптов/патчей, имена и временные файлы |
 | `scripts/release_notes.sh` | release notes из тега или CHANGELOG |
 | `tools/apktool_2.12.1.jar` | apktool |
 | `keys/debug.keystore` | ключ подписи; не пересоздавать |
@@ -125,7 +126,7 @@ LongPoll запускается через `messages.getLongPollServer` и оп�
 
 - `orig/`, `patches/`, `tools/`, `keys/` — входные данные и инструменты сборки;
 - `scripts/decode.sh`, `apply.sh`, `build.sh` — сборка;
-- `scripts/check_privacy.sh`, `check_scope.sh`, `release_notes.sh` и workflow `privacy`/`release` — защита, проверки и релиз;
+- `scripts/check_privacy.sh`, `check_scope.sh`, `check_patches.sh`, `release_notes.sh` и workflow `privacy`/`release` — защита, проверки и релиз;
 - `README.md`, `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`,
   `RELEASES.md`, `THIRD_PARTY_NOTICES.md` и `assets/mascot/` — описание, правила,
   лицензии и ассеты.

@@ -43,6 +43,16 @@ def replace_method(path, sig, new_method):
         sys.exit(1)
     i = s.index(sig)
     j = s.index("\n.end method", i) + len("\n.end method")
+    old_method = s[i:j]
+    marker = None
+    for line in new_method.splitlines():
+        line = line.strip()
+        if line.startswith("# f66"):
+            marker = line
+            break
+    if marker and marker in old_method:
+        print("f66: %s: уже пропатчен" % path)
+        return
     s = s[:i] + new_method + s[j:]
     write(path, s)
     print("f66: %s: %s" % (path, sig.strip()))

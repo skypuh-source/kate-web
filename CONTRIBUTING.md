@@ -29,12 +29,17 @@ sh scripts/build.sh
 
 sh scripts/check_scope.sh
 sh scripts/check_privacy.sh
+sh scripts/check_patches.sh
 ```
+
+В CI job `patches` дополнительно применяет патчи к свежему `decode/`,
+повторяет `apply.sh` и сверяет контрольные суммы `decode/`.
 
 Перед pull request убедитесь, что:
 
 - полный цикл `decode → apply → build` проходит без ошибок;
-- `check_scope.sh` и `check_privacy.sh` зелёные;
+- повторный `apply.sh` не меняет `decode/` и завершается без ошибок;
+- `check_scope.sh`, `check_privacy.sh` и `check_patches.sh` зелёные;
 - в `git status` нет лишних или временных файлов;
 - изменения не смешивают разные задачи в одном коммите.
 

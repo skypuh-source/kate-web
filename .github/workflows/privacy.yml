@@ -17,3 +17,26 @@ jobs:
         run: sh scripts/check_scope.sh
       - name: Check personal data
         run: sh scripts/check_privacy.sh
+
+  patches:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Decode and apply patches
+        run: |
+          set -euo pipefail
+          sh scripts/decode.sh
+          sh scripts/apply.sh
+      - name: Re-apply patches and check idempotency
+        run: |
+          set -euo pipefail
+          find decode -type f -print0 | sort -z | xargs -0 sha256sum > /tmp/decode-before.sha256
+          sh scripts/apply.sh
+          find decode -type f -print0 | sort -z | xargs -0 sha256sum > /tmp/decode-after.sha256
+          diff -u /tmp/decode-before.sha256 /tmp/decode-after.sha256
+      - name: Check scripts and patches
+        run: sh scripts/check_patches.sh

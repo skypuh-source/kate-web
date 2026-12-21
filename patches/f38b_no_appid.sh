@@ -13,10 +13,13 @@ block='''    const-string p1, "app_id"
 
     invoke-virtual {p4, p1, p2}, Lcom/perm/kate/api/Params;->put(Ljava/lang/String;Ljava/lang/String;)V
 '''
-if block not in s:
+if block + "\n" in s:
+    s = s.replace(block + "\n", "", 1)
+elif block in s:
+    s = s.replace(block, "", 1)
+else:
     print('already absent or different')
     sys.exit(0)
-s2=s.replace(block,'')
-open(f,'w').write(s2)
+open(f, 'w').write(s)
 print('ok')
 PY

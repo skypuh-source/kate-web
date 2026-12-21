@@ -15,8 +15,10 @@ f = sys.argv[1]
 s = open(f).read()
 old = "  targetSdkVersion: 36"
 new = "  targetSdkVersion: 29"
+if s.count(old) == 0 and new in s:
+    print("apktool.yml: уже targetSdkVersion 29")
+    sys.exit(0)
 assert s.count(old) == 1, "targetSdk не найден"
-assert "targetSdkVersion: 29" not in s.replace(old, "", 1) or s.count("targetSdkVersion") == 1, "патч уже применён"
 s = s.replace(old, new, 1)
 open(f, "w").write(s)
 print("apktool.yml OK")
@@ -30,8 +32,10 @@ f = sys.argv[1]
 s = open(f).read()
 old = '<application android:allowBackup="false"'
 new = '<application android:debuggable="true" android:allowBackup="false"'
+if old not in s and '<application android:debuggable="' in s:
+    print("AndroidManifest.xml: debuggable уже задан")
+    sys.exit(0)
 assert s.count(old) == 1, "application тег не найден"
-assert 'android:debuggable="true"' not in s, "патч уже применён"
 s = s.replace(old, new, 1)
 open(f, "w").write(s)
 print("AndroidManifest.xml OK")

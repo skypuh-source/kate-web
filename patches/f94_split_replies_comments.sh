@@ -24,7 +24,9 @@ import os
 # --- RedesignNotifications: тип и форма parent по thread_id ---
 f = "decode/smali/com/perm/kate/api/RedesignNotifications.smali"
 s = open(f).read()
-assert "f94: thread_id" not in s, "патч f94 уже применён"
+if "f94: thread_id" in s:
+    print("f94: уже применён")
+    raise SystemExit(0)
 
 start = ".method private static convertOne(Lorg/json/JSONObject;)Lcom/perm/kate/api/Notification;"
 i = s.index(start)
@@ -225,7 +227,9 @@ open(f, "w").write(s)
 # --- NotificationsFragment: раздельные фильтры для «Ответов» и «Комментариев» ---
 nf = "decode/smali/com/perm/kate/NotificationsFragment.smali"
 s = open(nf).read()
-assert "filterReplies" not in s, "f94 уже применён к NotificationsFragment"
+if "filterReplies" in s:
+    print("f94: NotificationsFragment уже применён")
+    raise SystemExit(0)
 
 start = ".method private static isCommentType(Ljava/lang/String;)Z"
 i = s.index(start)

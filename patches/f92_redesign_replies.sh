@@ -27,7 +27,9 @@ python3 - "$F" <<'EOF'
 import sys
 f = sys.argv[1]
 s = open(f).read()
-assert "convertOne" not in s, "патч f92 уже применён"
+if "convertOne" in s:
+    print("f92: уже применён")
+    sys.exit(0)
 
 start = ".method public static convert(Lorg/json/JSONObject;)Lcom/perm/kate/api/Notifications;"
 i = s.index(start)

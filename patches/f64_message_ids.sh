@@ -40,7 +40,7 @@ cd "$K" || exit 1
 python3 - <<'EOF'
 def patch(path, pairs, marker):
     s = open(path).read()
-    if marker in s:
+    if marker in s or (marker == "f64_dedupe_cmid" and "f89_dedupe_cmid" in s):
         print("f64: %s уже пропатчен" % path)
         return
     for old, new, cnt in pairs:

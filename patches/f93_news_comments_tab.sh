@@ -26,7 +26,9 @@ import os
 base = "decode/smali/com/perm/kate"
 nf = os.path.join(base, "NotificationsFragment.smali")
 s = open(nf).read()
-assert "filterComments" not in s, "патч f93 уже применён"
+if "filterComments" in s:
+    print("f93: уже применён")
+    raise SystemExit(0)
 
 old_field = ".field public notifications:Lcom/perm/kate/api/Notifications;\n"
 assert old_field in s

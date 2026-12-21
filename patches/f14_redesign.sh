@@ -8,9 +8,12 @@ import sys
 f = sys.argv[1]
 s = open(f).read()
 
+if "notifications.getRedesign" in s:
+    print("f14: уже применён")
+    sys.exit(0)
+
 start = ".method public getNotifications(Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Integer;Ljava/lang/String;)Lcom/perm/kate/api/Notifications;"
 assert start in s, "getNotifications не найден"
-assert "notifications.getRedesign" not in s, "патч f14 уже применён"
 
 i = s.index(start)
 j = s.index("\n.end method\n", i) + len("\n.end method\n")
