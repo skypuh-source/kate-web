@@ -40,7 +40,8 @@ sh scripts/check_patches.sh
 - полный цикл `decode → apply → build` проходит без ошибок;
 - повторный `apply.sh` не меняет `decode/` и завершается без ошибок;
 - `check_scope.sh`, `check_privacy.sh` и `check_patches.sh` зелёные;
-- в `git status` нет лишних или временных файлов;
+- `check_privacy.sh` не находит токены, `remixsid`, `Bearer`, email и домашние
+  пути; в `git status` нет лишних или временных файлов;
 - изменения не смешивают разные задачи в одном коммите.
 
 ## Правила патчей

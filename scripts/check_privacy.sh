@@ -15,12 +15,19 @@ mail1='skypuh@gmail'
 mail2='.com'
 local1='dev'
 local2='@local'
-patterns="${name1}${name2}|${name3}${name4}|[Ii]${user1}${user2}|[Mm]ur${user2}|${uid1}${uid2}|${mail1}${mail2}|${local1}${local2}|/Users/[A-Za-z0-9._-]+"
+home_re='/Users/[A-Za-z0-9._-]+|/home/[A-Za-z0-9._-]+|[A-Za-z]:\\Users\\[A-Za-z0-9._-]+'
+token_re='access_token=[A-Za-z0-9._-]{16,}|remixsid=[A-Za-z0-9._-]{16,}|Bearer [A-Za-z0-9._-]{16,}'
+email_re='[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
+patterns="${name1}${name2}|${name3}${name4}|[Ii]${user1}${user2}|[Mm]ur${user2}|${uid1}${uid2}|${mail1}${mail2}|${local1}${local2}|${home_re}|${token_re}|${email_re}"
 
 identity="${PRIVACY_IDENTITY:-$(git log -1 --format='%an <%ae> %cn <%ce>' 2>/dev/null || true)}"
-if [ -n "$identity" ] && printf '%s' "$identity" | grep -Eq "$patterns"; then
-  printf '%s\n' 'Privacy check failed: personal data in commit identity.' >&2
-  exit 1
+if [ -n "$identity" ]; then
+  # GitHub noreply-адрес разрешён; любой другой email в identity попадёт под проверку.
+  identity_check=$(printf '%s' "$identity" | sed -E 's/[A-Za-z0-9._%+-]+@users\.noreply\.github\.com//g')
+  if printf '%s' "$identity_check" | grep -Eq "$patterns"; then
+    printf '%s\n' 'Privacy check failed: personal data in commit identity.' >&2
+    exit 1
+  fi
 fi
 
 hits=$(git grep -l -a -E "$patterns" -- . \
