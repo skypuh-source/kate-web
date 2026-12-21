@@ -6,6 +6,7 @@
 
 [![privacy](https://github.com/skypuh-source/kate-web/actions/workflows/privacy.yml/badge.svg)](https://github.com/skypuh-source/kate-web/actions/workflows/privacy.yml)
 [![release](https://github.com/skypuh-source/kate-web/actions/workflows/release.yml/badge.svg)](https://github.com/skypuh-source/kate-web/actions/workflows/release.yml)
+[![smoke](https://github.com/skypuh-source/kate-web/actions/workflows/smoke.yml/badge.svg)](https://github.com/skypuh-source/kate-web/actions/workflows/smoke.yml)
 
 Неофициальная сборка **Kate Mobile 133.11** с нативным интерфейсом и клиентским
 web-каналом VK. Приложение не переписано с нуля: к оригинальному APK применяются
@@ -105,7 +106,7 @@ LongPoll запускается через `messages.getLongPollServer` и оп�
 | `scripts/release_notes.sh` | release notes из тега или CHANGELOG |
 | `tools/apktool_2.12.1.jar` | apktool |
 | `keys/debug.keystore` | ключ подписи; не пересоздавать |
-| `.github/workflows/` | release и privacy CI |
+| `.github/workflows/` | release, privacy и smoke CI |
 | `assets/mascot/` | ассеты README |
 | `README.md` | описание и инструкции |
 | `LICENSE` | MIT-лицензия собственных материалов |
@@ -113,6 +114,7 @@ LongPoll запускается через `messages.getLongPollServer` и оп�
 | `SECURITY.md` | безопасность и сообщения об уязвимостях |
 | `CHANGELOG.md` | пользовательская история изменений |
 | `RELEASES.md` | чек-лист подготовки релиза |
+| `TESTING.md` | smoke-проверка и ручной чек-лист |
 | `THIRD_PARTY_NOTICES.md` | лицензии сторонних компонентов |
 
 `decode/`, `dist/`, `Kate.apk` и `version.json` создаются локально и не коммитятся.
@@ -126,9 +128,9 @@ LongPoll запускается через `messages.getLongPollServer` и оп�
 
 - `orig/`, `patches/`, `tools/`, `keys/` — входные данные и инструменты сборки;
 - `scripts/decode.sh`, `apply.sh`, `build.sh` — сборка;
-- `scripts/check_privacy.sh`, `check_scope.sh`, `check_patches.sh`, `release_notes.sh` и workflow `privacy`/`release` — защита, проверки и релиз;
+- `scripts/check_privacy.sh`, `check_scope.sh`, `check_patches.sh`, `release_notes.sh` и workflow `privacy`/`release`/`smoke` — защита, проверки, релиз и smoke-тест;
 - `README.md`, `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`,
-  `RELEASES.md`, `THIRD_PARTY_NOTICES.md` и `assets/mascot/` — описание, правила,
+  `RELEASES.md`, `TESTING.md`, `THIRD_PARTY_NOTICES.md` и `assets/mascot/` — описание, правила,
   лицензии и ассеты.
 
 Не коммитятся: планы, журналы, аудиты, исследования, эксперименты, отдельные
@@ -155,6 +157,21 @@ sh scripts/build.sh
 **Не пересоздавайте `keys/debug.keystore`.** Android не установит обновление поверх
 приложения с другой подписью. Смена ключа означает удаление приложения и повторный вход
 в аккаунт.
+
+## Проверка
+
+```sh
+sh scripts/check_scope.sh
+sh scripts/check_privacy.sh
+sh scripts/check_patches.sh
+```
+
+Workflow `smoke` раз в неделю и вручную собирает debug-APK и проверяет его
+установку и запуск на эмуляторе Android 13 (API 33): процесс жив, activity
+на переднем плане, доступен `run-as`, в `logcat` нет `FATAL EXCEPTION`.
+Секреты и вход в VK не используются; smoke-тест не блокирует релизный workflow.
+Ручной чек-лист для сценариев с живой сессией VK и шифрованием БД — в
+[TESTING.md](TESTING.md).
 
 ## Релизы и обновления
 
